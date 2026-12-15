@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vertex AI MCP Chat</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#128172;</text></svg>">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============================ RAIL ============================ -->
+  <aside class="rail" id="rail">
+    <div class="brand">
+      <div class="brand-mark">MCP</div>
+      <div class="brand-text">
+        <div class="brand-name">Vertex AI Chat</div>
+        <div class="brand-sub" id="brand-project">…</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block" id="new-chat">New chat</button>
+
+    <div class="rail-section">Conversations</div>
+    <div class="conversations" id="conversations"></div>
+
+    <div class="rail-foot">
+      <div class="rail-section">Setup</div>
+      <div class="checks-mini" id="checks-mini"></div>
+      <button class="btn btn-small btn-block" id="open-setup">Details</button>
+    </div>
+  </aside>
+
+  <!-- drag to resize, double-click to reset -->
+  <div class="resizer" id="resize-rail" title="Drag to resize · double-click to reset"></div>
+
+  <!-- ============================ CHAT ============================ -->
+  <main class="chat">
+    <header class="chat-head">
+      <div class="pickers">
+        <button class="icon-btn" id="toggle-rail" title="Conversations">&#9776;</button>
+        <select id="provider" title="Provider"></select>
+        <select id="model" title="Model"></select>
+        <button class="icon-btn" id="refresh-models" title="Reload the model list">&#8635;</button>
+      </div>
+      <div class="head-right">
+        <span class="tool-count" id="tool-count" title="Tools the model can call">…</span>
+        <button class="icon-btn" id="open-guide" title="How to use this">?</button>
+        <button class="icon-btn" id="toggle-panel" title="MCP servers">&#9776;</button>
+      </div>
+    </header>
+
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <h1>Ask, and it will use your tools</h1>
+        <p>Models come from Vertex AI. The tools come from the MCP servers you turn on
+           in the panel on the right — databases, the filesystem, the web, GitHub,
+           document conversion, or one of your own.</p>
+        <div class="examples" id="examples"></div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <textarea id="prompt" rows="1" placeholder="Bir şey sorun…  (Ctrl+Enter gönderir)"></textarea>
+      <button class="btn btn-primary" id="send">Send</button>
+      <button class="btn btn-stop" id="stop" hidden>Stop</button>
+    </div>
+  </main>
+
+  <div class="resizer" id="resize-panel" title="Drag to resize · double-click to reset"></div>
+
+  <!-- ========================== MCP PANEL ========================== -->
+  <aside class="panel" id="panel">
+    <div class="panel-head">
+      <div class="tabs">
+        <button class="tab is-active" data-tab="catalog">Servers</button>
+        <button class="tab" data-tab="custom">Add your own</button>
+        <button class="tab" data-tab="files">Files</button>
+      </div>
+    </div>
+
+    <section class="tab-body is-active" id="tab-catalog">
+      <div class="panel-note" id="panel-note"></div>
+      <div id="server-list"></div>
+    </section>
+
+    <section class="tab-body" id="tab-custom">
+      <p class="hint">
+        Any MCP server: a command to run, or a URL to connect to. Secrets are never
+        typed in here — put the value in <code id="env-path">.env</code> and reference
+        it as <code>${NAME}</code>.
+      </p>
+      <form id="custom-form" class="form">
+        <label>Id <input name="id" placeholder="my-server" required></label>
+        <label>Name <input name="label" placeholder="My server"></label>
+        <label>Category
+          <select name="category" id="custom-category"></select>
+        </label>
+        <label>Connection
+          <select name="kind" id="custom-kind">
+            <option value="stdio">Run a command (stdio)</option>
+            <option value="http">Connect to a URL (streamable HTTP)</option>
+            <option value="sse">Connect to a URL (SSE)</option>
+          </select>
+        </label>
+
+        <div id="stdio-fields">
+          <label>Command
+            <select name="command" id="custom-command"></select>
+          </label>
+          <label>Arguments <span class="sub">one per line</span>
+            <textarea name="args" rows="3" placeholder="-y&#10;@modelcontextprotocol/server-filesystem"></textarea>
+          </label>
+          <label>Environment <span class="sub">NAME=${SECRET}, one per line</span>
+            <textarea name="env" rows="2" placeholder="API_TOKEN=${MY_TOKEN}"></textarea>
+          </label>
+        </div>
+
+        <div id="url-fields" hidden>
+          <label>URL <input name="url" placeholder="https://example.com/mcp"></label>
+          <label>Authentication
+            <select name="auth">
+              <option value="none">None</option>
+              <option value="bearer">Bearer token from .env</option>
+              <option value="google-adc">Google credentials (ADC)</option>
+            </select>
+          </label>
+          <label>Token reference <input name="bearer" placeholder="${MY_TOKEN}"></label>
+          <label>Headers <span class="sub">Name: value, one per line</span>
+            <textarea name="headers" rows="2" placeholder="X-Api-Version: 2"></textarea>
+          </label>
+        </div>
+
+        <label>Confirm before calling
+          <select name="confirm">
+            <option value="destructive">Tools that change something</option>
+            <option value="always">Every tool</option>
+            <option value="never">Never</option>
+          </select>
+        </label>
+
+        <button class="btn btn-primary" type="submit">Add server</button>
+        <div class="form-error" id="custom-error" hidden></div>
+      </form>
+    </section>
+
+    <section class="tab-body" id="tab-files">
+      <p class="hint">Everything the tools have written, under the workspace folder.</p>
+      <div id="file-list"></div>
+    </section>
+  </aside>
+</div>
+
+<!-- ============================ SETUP DIALOG ============================ -->
+<dialog id="setup-dialog">
+  <div class="dialog-head">
+    <h2>Setup</h2>
+    <div>
+      <button class="btn btn-small" id="deep-check">Check Google Cloud</button>
+      <button class="btn btn-small" id="close-setup">Close</button>
+    </div>
+  </div>
+  <div id="checks-full"></div>
+</dialog>
+
+<!-- ============================ GUIDE DIALOG ============================ -->
+<dialog id="guide-dialog">
+  <div class="dialog-head">
+    <h2>How to use this</h2>
+    <button class="btn btn-small" id="close-guide">Close</button>
+  </div>
+  <div class="guide" id="guide-body"></div>
+</dialog>
+
+<!-- ============================ TOOLS DIALOG ============================ -->
+<dialog id="tools-dialog">
+  <div class="dialog-head">
+    <h2 id="tools-title">Tools</h2>
+    <button class="btn btn-small" id="close-tools">Close</button>
+  </div>
+  <div id="tools-body"></div>
+</dialog>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

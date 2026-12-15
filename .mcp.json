@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "mermaid": {
+      "command": "node",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/servers/mermaid-mcp/src/index.js"]
+    },
+    "sql-report": {
+      "command": "${CLAUDE_PROJECT_DIR:-.}/servers/sql-report-mcp/.venv/bin/python",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/servers/sql-report-mcp/src/index.py"]
+    }
+  }
+}

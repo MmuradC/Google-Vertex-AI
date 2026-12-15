@@ -1,0 +1,5 @@
+# 2.0 renamed FastMCP to MCPServer; this server uses the 2.x API.
+mcp>=2.0.0
+google-auth>=2.30.0
+requests>=2.32.0
+openpyxl>=3.1.0

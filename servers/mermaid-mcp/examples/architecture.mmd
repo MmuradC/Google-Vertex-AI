@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph Client["MCP Client (Claude Code, Claude Desktop, ...)"]
+        A[Tool call]
+    end
+    subgraph Server["mermaid-mcp"]
+        B[render_chart]
+        C[Headless Chromium]
+        D[Mermaid.js]
+    end
+    E[(charts/ folder)]
+
+    A --> B --> C --> D
+    D -- PNG / SVG / PDF --> E
+    E -- inline image --> A

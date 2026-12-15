@@ -1,0 +1,28 @@
+{
+  "name": "mermaid-mcp",
+  "version": "1.0.0",
+  "description": "MCP server that renders Mermaid.js diagrams into a charts folder",
+  "type": "module",
+  "bin": {
+    "mermaid-mcp": "src/index.js",
+    "mermaid-mcp-http": "src/http.js"
+  },
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "start:http": "node src/http.js",
+    "smoke": "node scripts/smoke-test.js",
+    "smoke:http": "node scripts/smoke-http.js",
+    "check-catalog": "node scripts/check-catalog.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "^11.16.0",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "puppeteer": "^25.4.0",
+    "zod": "^4.4.3"
+  }
+}

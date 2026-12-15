@@ -1,0 +1,9 @@
+anthropic[vertex]>=0.40.0,<1.0
+google-auth>=2.30.0,<3.0
+google-genai>=1.0.0,<3.0
+httpx2>=2.18.0,<3.0
+mcp>=2.0.0,<3.0
+openpyxl>=3.1.0,<4.0
+requests>=2.32.0,<3.0
+starlette>=0.37.0,<2.0
+uvicorn>=0.30.0,<1.0

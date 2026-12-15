@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant U as User
+    participant C as MCP Client
+    participant S as mermaid-mcp
+    participant B as Chromium
+
+    U->>C: "chart this flow"
+    C->>S: tools/call render_chart
+    S->>B: render definition
+    B-->>S: PNG bytes
+    S-->>C: file path + inline image
+    C-->>U: chart displayed

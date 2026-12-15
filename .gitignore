@@ -1,0 +1,27 @@
+# Secrets and local environment
+.env
+.env.*
+.venv/
+venv/
+
+# Runtime state and generated output
+app/data/
+**/reports/
+**/charts/
+**/node_modules/
+**/__pycache__/
+*.pyc
+*.pyo
+*.log
+*.xlsx
+.~lock.*
+answer.md
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db
